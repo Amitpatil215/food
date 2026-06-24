@@ -41,7 +41,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('15 results'), findsOneWidget);
+    expect(find.textContaining('Recommended'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'paneer');
     await tester.pump();

@@ -4,9 +4,14 @@ import 'package:food/widgets/skeleton_box.dart';
 
 /// 2-column grid placeholder while foods load.
 class FoodGridSkeleton extends StatelessWidget {
-  const FoodGridSkeleton({super.key, this.itemCount = 6});
+  const FoodGridSkeleton({
+    super.key,
+    this.itemCount = 6,
+    this.crossAxisCount = 2,
+  });
 
   final int itemCount;
+  final int crossAxisCount;
 
   @override
   Widget build(BuildContext context) {
@@ -14,20 +19,22 @@ class FoodGridSkeleton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.68,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        childAspectRatio: crossAxisCount >= 3 ? 0.72 : 0.68,
       ),
       itemCount: itemCount,
-      itemBuilder: (_, __) => const _FoodTileSkeleton(),
+      itemBuilder: (_, __) => const _FoodTileSkeleton(compact: false),
     );
   }
 }
 
 class _FoodTileSkeleton extends StatelessWidget {
-  const _FoodTileSkeleton();
+  const _FoodTileSkeleton({this.compact = true});
+
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -35,23 +42,23 @@ class _FoodTileSkeleton extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Expanded(
-            child: SkeletonBox(
-              width: double.infinity,
-              height: double.infinity,
-              borderRadius: 0,
-            ),
+          SkeletonBox(
+            width: double.infinity,
+            height: compact ? 100 : double.infinity,
+            borderRadius: 0,
           ),
           Padding(
-            padding: const EdgeInsets.all(10),
+            padding: EdgeInsets.all(compact ? 8 : 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                SkeletonBox(width: 120, height: 14),
-                SizedBox(height: 8),
-                SkeletonBox(width: 64, height: 12),
-                SizedBox(height: 6),
-                SkeletonBox(width: 96, height: 12),
+              children: [
+                SkeletonBox(width: compact ? 72 : 120, height: compact ? 12 : 14),
+                SizedBox(height: compact ? 6 : 8),
+                SkeletonBox(width: compact ? 48 : 64, height: 12),
+                if (compact) ...[
+                  const SizedBox(height: 4),
+                  const SkeletonBox(width: 80, height: 10),
+                ],
               ],
             ),
           ),

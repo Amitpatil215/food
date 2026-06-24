@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:food/core/food_recommendations.dart';
 import 'package:food/data/app_services.dart';
 import 'package:food/data/constants/food_filter.dart';
 import 'package:food/data/models/food_item_model.dart';
@@ -64,6 +65,30 @@ class FoodProvider extends ChangeNotifier {
 
     return list.where(_matchesActiveFilters).toList();
   }
+
+  /// Ordered list for Search — recommendations when idle, relevance/recency when active.
+  List<FoodItemModel> get searchDisplayFoods {
+    if (!hasSearchOrFilters) {
+      return buildRecommendedFoods(
+        all: _foods,
+        recentIds: _recentFoodIds,
+        getById: getById,
+      );
+    }
+
+    var list = List<FoodItemModel>.from(filteredFoods);
+    final q = _searchQuery.trim();
+
+    if (_activeFilters.contains(FoodFilter.recent)) {
+      list = sortFoodsByRecency(list, _recentFoodIds);
+    } else if (q.isNotEmpty) {
+      list = sortFoodsByRelevance(list, q);
+    }
+
+    return list;
+  }
+
+  bool get isShowingRecommendations => !hasSearchOrFilters;
 
   bool _matchesActiveFilters(FoodItemModel food) {
     for (final filter in _activeFilters) {

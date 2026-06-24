@@ -5,10 +5,10 @@ import 'package:food/features/food_detail/food_detail_screen.dart';
 import 'package:food/providers/food_provider.dart';
 import 'package:food/providers/navigation_provider.dart';
 import 'package:food/theme/app_theme.dart';
+import 'package:food/widgets/compact_food_card.dart';
 import 'package:food/widgets/filter_chip_row.dart';
 import 'package:food/widgets/empty_state.dart';
 import 'package:food/widgets/food_grid_skeleton.dart';
-import 'package:food/widgets/food_grid_tile.dart';
 import 'package:provider/provider.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -44,11 +44,17 @@ class _SearchScreenState extends State<SearchScreen> {
     _controller.clear();
   }
 
+  String _resultsLabel(FoodProvider food, int count) {
+    final n = '$count food${count == 1 ? '' : 's'}';
+    if (food.isShowingRecommendations) return 'Recommended · $n';
+    return '$count result${count == 1 ? '' : 's'}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final food = context.watch<FoodProvider>();
     final nav = context.watch<NavigationProvider>();
-    final results = food.filteredFoods;
+    final results = food.searchDisplayFoods;
 
     return Scaffold(
       appBar: AppBar(
@@ -102,12 +108,14 @@ class _SearchScreenState extends State<SearchScreen> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              '${results.length} result${results.length == 1 ? '' : 's'}',
+              _resultsLabel(food, results.length),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
           if (food.isLoading)
-            const Expanded(child: FoodGridSkeleton())
+            const Expanded(
+              child: FoodGridSkeleton(crossAxisCount: SearchFoodGrid.crossAxisCount),
+            )
           else if (food.error != null)
             Expanded(
               child: EmptyState(
@@ -133,16 +141,11 @@ class _SearchScreenState extends State<SearchScreen> {
             Expanded(
               child: GridView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.68,
-                ),
+                gridDelegate: SearchFoodGrid.delegate,
                 itemCount: results.length,
                 itemBuilder: (context, index) {
                   final item = results[index];
-                  return FoodGridTile(
+                  return CompactFoodCard(
                     food: item,
                     onTap: () => Navigator.push(
                       context,
