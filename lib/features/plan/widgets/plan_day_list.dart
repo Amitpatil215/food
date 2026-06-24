@@ -3,11 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:food/core/daily_insights.dart';
 import 'package:food/data/constants/meal_type.dart';
-import 'package:food/data/models/daily_macros.dart';
 import 'package:food/data/models/log_entry_model.dart';
 import 'package:food/features/plan/widgets/digestion_strip.dart';
 import 'package:food/features/plan/widgets/meal_section.dart';
-import 'package:food/features/plan/widgets/plan_insights_section.dart';
+import 'package:food/features/plan/widgets/plan_vitamins_section.dart';
 import 'package:food/providers/food_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -16,17 +15,13 @@ class PlanDayList extends StatefulWidget {
   const PlanDayList({
     super.key,
     required this.entries,
-    required this.macros,
     required this.logDate,
     required this.dateKey,
-    required this.kcalGoal,
   });
 
   final List<LogEntryModel> entries;
-  final DailyMacros macros;
   final DateTime logDate;
   final String dateKey;
-  final double kcalGoal;
 
   @override
   State<PlanDayList> createState() => _PlanDayListState();
@@ -73,12 +68,7 @@ class _PlanDayListState extends State<PlanDayList> {
               logs: allResolved.where((r) => r.entry.mealType == meal).toList(),
             ),
           if (meal == MealType.lunch)
-            PlanInsightsSection(
-              logs: allResolved,
-              macros: widget.macros,
-              kcalGoal: widget.kcalGoal,
-              isToday: _isToday,
-            ),
+            PlanVitaminsSection(logs: allResolved),
         ],
       ],
     );

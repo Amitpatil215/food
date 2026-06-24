@@ -4,6 +4,8 @@ import 'package:food/data/models/log_entry_model.dart';
 import 'package:food/providers/date_provider.dart';
 import 'package:food/providers/log_provider.dart';
 import 'package:food/features/plan/widgets/date_strip.dart';
+import 'package:food/core/daily_insights.dart';
+import 'package:food/features/plan/widgets/plan_insight_carousel.dart';
 import 'package:food/features/plan/widgets/plan_day_list.dart';
 import 'package:food/features/plan/widgets/plan_empty_day.dart';
 import 'package:food/providers/settings_provider.dart';
@@ -75,13 +77,24 @@ class _PlanScreenState extends State<PlanScreen> {
                 children: [
                   const DateStrip(),
                   const SizedBox(height: 12),
-                  if (macros != null)
+                  if (macros != null) ...[
                     MacroTileRow(
                       kcal: macros.kcal,
                       protein: macros.protein,
                       fat: macros.fat,
                       carbs: macros.carbs,
-                    )
+                    ),
+                    const SizedBox(height: 12),
+                    PlanInsightCarousel(
+                      entries: entries,
+                      macros: macros,
+                      kcalGoal: settings.kcalGoal,
+                      isToday: isSameCalendarDay(
+                        dateProv.selectedDate,
+                        DateTime.now(),
+                      ),
+                    ),
+                  ]
                   else if (log.error != null)
                     Padding(
                       padding: const EdgeInsets.all(16),
@@ -92,10 +105,8 @@ class _PlanScreenState extends State<PlanScreen> {
                   if (macros != null)
                     PlanDayList(
                       entries: entries,
-                      macros: macros,
                       logDate: dateProv.selectedDate,
                       dateKey: dateKey,
-                      kcalGoal: settings.kcalGoal,
                     ),
                   const SizedBox(height: 24),
                 ],
