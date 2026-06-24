@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:food/core/nutrition_utils.dart';
+import 'package:food/core/sugar_spoon_layout.dart';
 import 'package:food/theme/app_theme.dart';
+import 'package:food/widgets/sugar_spoon_icon.dart';
 
-/// Sugar grams + teaspoon count with spoon icons.
+/// Sugar grams + teaspoon count with WHO-limit spoon visualizer.
 class SugarSpoonRow extends StatelessWidget {
   const SugarSpoonRow({
     super.key,
@@ -18,8 +20,8 @@ class SugarSpoonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tsp = sugarToTsp(sugarGrams);
-    final filled = tsp.ceil().clamp(0, 8);
-    final partial = tsp - tsp.floor();
+    final slots = layoutSugarSpoons(tsp, limitTsp: whoLimitTsp);
+    final overLimit = tsp > whoLimitTsp;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,31 +32,35 @@ class SugarSpoonRow extends StatelessWidget {
             const Spacer(),
             Text(
               '${sugarGrams.toStringAsFixed(1)}g = ${formatTsp(sugarGrams)} tsp',
-              style: Theme.of(context).textTheme.bodyMedium,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: overLimit ? AppColors.sugarOver : null,
+                  ),
             ),
           ],
         ),
         const SizedBox(height: 10),
-        Row(
-          children: List.generate(filled.clamp(0, 6), (i) {
-            final isPartial = i == filled - 1 && partial > 0 && partial < 1;
-            return Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: Icon(
-                Icons.restaurant,
-                size: 22,
-                color: isPartial
-                    ? AppColors.accent.withOpacity(0.5)
-                    : AppColors.accent,
-              ),
-            );
-          }),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final slot in slots) SugarSpoonIcon(slot: slot),
+          ],
         ),
         if (showWhoContext) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             'WHO daily limit: ${whoLimitTsp.round()} tsp',
             style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+        if (overLimit) ...[
+          const SizedBox(height: 4),
+          Text(
+            '${(tsp - whoLimitTsp).toStringAsFixed(1)} tsp over daily limit',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.sugarOver,
+                  fontSize: 11,
+                ),
           ),
         ],
       ],

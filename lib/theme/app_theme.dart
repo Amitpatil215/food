@@ -9,6 +9,8 @@ abstract final class AppColors {
   static const protein = Color(0xFF3B82F6);
   static const fat = Color(0xFFF59E0B);
   static const carbs = Color(0xFF22C55E);
+  static const sugarOk = Color(0xFF22C55E);
+  static const sugarOver = Color(0xFFEF4444);
   static const textPrimary = Color(0xFFFFFFFF);
   static const textSecondary = Color(0xFF9CA3AF);
   static const border = Color(0xFF2A2A2A);
