@@ -583,7 +583,7 @@ Execute in order. Mark phase complete in PR/commit message.
 | **3** | Providers/repos | ✅ Full data layer, filters, log CRUD, unit tests |
 | **4** | Shared widgets | ✅ Macro, portion, sugar, satiety, digestion, body, vitamin widgets |
 | **9** | Add custom food | ✅ Form screen, image picker, CRUD, Search nav |
-| **5** | Home | Macro swipe, search shortcut, section rows |
+| **5** | Home | ✅ Macro swipe, search shortcut, section rows |
 | **6** | Search | Grid, filters, quick-add |
 | **8** | Food detail | Portion, sugar, satiety, vitamins, log CTA |
 | **7a** | Plan core | Date strip, meals, edit/reorder/delete/add |
@@ -687,7 +687,7 @@ Execute in order. Mark phase complete in PR/commit message.
 
 | Date | Change |
 |------|--------|
-| 2025-06-24 | Phase 9 complete: Add Food screen with gallery/camera image |
+| 2025-06-24 | Phase 5 complete: Home macro strip, search bar, food sections |
 | 2025-06-24 | Phase 4 complete: shared insight widgets + nutrition utils |
 | 2025-06-24 | Phase 2 complete: Drift DB, JSON seed, 15 foods, Search preview grid |
 | 2025-06-24 | Phase 1 complete: theme, logo, nav shell, Provider scaffold |

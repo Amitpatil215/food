@@ -1,12 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:food/config/home_sections.dart';
+import 'package:food/features/home/widgets/food_section_row.dart';
+import 'package:food/features/home/widgets/home_search_bar.dart';
+import 'package:food/features/home/widgets/macro_strip.dart';
+import 'package:food/providers/food_provider.dart';
+import 'package:food/providers/log_provider.dart';
 import 'package:food/theme/app_theme.dart';
 import 'package:food/widgets/app_logo.dart';
+import 'package:provider/provider.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshToday());
+  }
+
+  Future<void> _refreshToday() async {
+    if (!mounted) return;
+    await context.read<LogProvider>().loadForDate(DateTime.now());
+    if (!mounted) return;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final food = context.watch<FoodProvider>();
+
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -17,21 +43,30 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.home_outlined, size: 48, color: AppColors.textSecondary),
-            const SizedBox(height: 12),
-            Text('Home', style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 8),
-            Text(
-              'Macro strip & food sections — Phase 5',
-              style: Theme.of(context).textTheme.bodySmall,
+      body: food.isLoading
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.accent),
+            )
+          : RefreshIndicator(
+              color: AppColors.accent,
+              onRefresh: () async {
+                await food.refresh();
+                await _refreshToday();
+              },
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: 24),
+                children: [
+                  const SizedBox(height: 8),
+                  const MacroStrip(),
+                  const SizedBox(height: 16),
+                  const HomeSearchBar(),
+                  const SizedBox(height: 8),
+                  ...homeSections.map(
+                    (s) => FoodSectionRow(section: s),
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
-      ),
     );
   }
 }

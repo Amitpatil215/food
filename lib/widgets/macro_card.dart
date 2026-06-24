@@ -31,12 +31,13 @@ class MacroCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppTheme.cardRadius),
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(label, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -44,12 +45,12 @@ class MacroCard extends StatelessWidget {
                       value.round().toString(),
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             color: color,
-                            fontSize: 36,
+                            fontSize: 32,
                           ),
                     ),
                     const SizedBox(width: 4),
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.only(bottom: 4),
                       child: Text(unit, style: Theme.of(context).textTheme.bodySmall),
                     ),
                     const Spacer(),
@@ -59,7 +60,7 @@ class MacroCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(

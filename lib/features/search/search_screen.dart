@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:food/features/add_food/add_food_screen.dart';
+import 'package:food/features/food_detail/food_detail_screen.dart';
 import 'package:food/providers/food_provider.dart';
 import 'package:food/providers/log_provider.dart';
 import 'package:food/theme/app_theme.dart';
@@ -140,6 +141,12 @@ class _SearchScreenState extends State<SearchScreen> {
                   final item = results[index];
                   return FoodGridTile(
                     food: item,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => FoodDetailScreen(foodId: item.id),
+                      ),
+                    ),
                     onAdd: () => _quickAdd(context, item.id),
                   );
                 },
