@@ -1,10 +1,16 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food/app.dart';
 import 'package:food/data/app_services.dart';
 import 'package:food/data/database/app_database.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
 
   tearDown(() => AppServices.resetForTest());
 
@@ -21,7 +27,11 @@ void main() {
     await tester.tap(find.text('Search'));
     await tester.pumpAndSettle();
 
-    expect(find.text('15 foods in catalog'), findsOneWidget);
+    expect(find.text('15 results'), findsOneWidget);
+    expect(find.text('High protein'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'paneer');
+    await tester.pumpAndSettle();
     expect(find.text('Paneer butter masala'), findsOneWidget);
   });
 }

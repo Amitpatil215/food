@@ -109,4 +109,75 @@ class FoodItemModel {
       createdAt: createdAt,
     );
   }
+
+  FoodItemsCompanion toUpdateCompanion() {
+    return FoodItemsCompanion(
+      id: Value(id),
+      name: Value(name),
+      imagePath: Value(imagePath),
+      imageSource: Value(imageSource),
+      isCustom: Value(isCustom),
+      tags: Value(jsonEncode(tags)),
+      kcalPer100g: Value(kcalPer100g),
+      proteinPer100g: Value(proteinPer100g),
+      fatPer100g: Value(fatPer100g),
+      carbsPer100g: Value(carbsPer100g),
+      sugarG: Value(sugarG),
+      sodiumMg: Value(sodiumMg),
+      calciumMg: Value(calciumMg),
+      ironMg: Value(ironMg),
+      fibreG: Value(fibreG),
+      vitamins: Value(jsonEncode(vitamins)),
+      defaultPortionG: Value(defaultPortionG),
+      satietyScore: Value(satietyScore),
+      satietyMinutes: Value(satietyMinutes),
+      glycemicProfile: Value(glycemicProfile),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  FoodItemModel copyWith({
+    String? name,
+    String? imagePath,
+    String? imageSource,
+    List<String>? tags,
+    double? kcalPer100g,
+    double? proteinPer100g,
+    double? fatPer100g,
+    double? carbsPer100g,
+    double? sugarG,
+    double? sodiumMg,
+    double? calciumMg,
+    double? ironMg,
+    double? fibreG,
+    Map<String, double>? vitamins,
+    double? defaultPortionG,
+    double? satietyScore,
+    int? satietyMinutes,
+    String? glycemicProfile,
+  }) {
+    return FoodItemModel(
+      id: id,
+      name: name ?? this.name,
+      imagePath: imagePath ?? this.imagePath,
+      imageSource: imageSource ?? this.imageSource,
+      isCustom: isCustom,
+      tags: tags ?? this.tags,
+      kcalPer100g: kcalPer100g ?? this.kcalPer100g,
+      proteinPer100g: proteinPer100g ?? this.proteinPer100g,
+      fatPer100g: fatPer100g ?? this.fatPer100g,
+      carbsPer100g: carbsPer100g ?? this.carbsPer100g,
+      sugarG: sugarG ?? this.sugarG,
+      sodiumMg: sodiumMg ?? this.sodiumMg,
+      calciumMg: calciumMg ?? this.calciumMg,
+      ironMg: ironMg ?? this.ironMg,
+      fibreG: fibreG ?? this.fibreG,
+      vitamins: vitamins ?? this.vitamins,
+      defaultPortionG: defaultPortionG ?? this.defaultPortionG,
+      satietyScore: satietyScore ?? this.satietyScore,
+      satietyMinutes: satietyMinutes ?? this.satietyMinutes,
+      glycemicProfile: glycemicProfile ?? this.glycemicProfile,
+      createdAt: createdAt,
+    );
+  }
 }

@@ -2,21 +2,24 @@ import 'package:flutter/foundation.dart';
 import 'package:food/data/database/app_database.dart';
 import 'package:food/data/repositories/food_repository.dart';
 import 'package:food/data/repositories/log_repository.dart';
+import 'package:food/data/services/image_service.dart';
 import 'package:food/data/services/seed_service.dart';
 
-/// Wires Drift database, repositories, and seed service.
+/// Wires Drift database, repositories, and services.
 class AppServices {
   AppServices._({
     required this.database,
     required this.foodRepository,
     required this.logRepository,
     required this.seedService,
+    required this.imageService,
   });
 
   final AppDatabase database;
   final FoodRepository foodRepository;
   final LogRepository logRepository;
   final SeedService seedService;
+  final ImageService imageService;
 
   static AppServices? _instance;
 
@@ -31,11 +34,13 @@ class AppServices {
   static Future<AppServices> open({AppDatabase? database}) async {
     if (_instance != null) return _instance!;
     final db = database ?? AppDatabase();
+    final foodRepo = FoodRepository(db);
     final services = AppServices._(
       database: db,
-      foodRepository: FoodRepository(db),
-      logRepository: LogRepository(db),
+      foodRepository: foodRepo,
+      logRepository: LogRepository(db, foodRepo),
       seedService: SeedService(db),
+      imageService: const ImageService(),
     );
     _instance = services;
     return services;
