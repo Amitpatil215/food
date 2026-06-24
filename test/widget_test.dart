@@ -33,9 +33,8 @@ void main() {
     await pumpApp(tester);
 
     expect(find.text('Food'), findsOneWidget);
-    expect(find.text('Search food...'), findsOneWidget);
+    expect(find.text('Eat mindfully'), findsOneWidget);
     expect(find.text('Quick add'), findsOneWidget);
-    expect(find.text('Calories'), findsOneWidget);
 
     final navContext = tester.element(find.byType(MainShell));
     Provider.of<NavigationProvider>(navContext, listen: false).goToSearch();

@@ -111,8 +111,7 @@ BottomNav: [ Home | Search | Plan ]
 
 | From | To |
 |------|-----|
-| Home macro tap | Plan tab, today selected |
-| Home search bar tap | Search tab, keyboard focused |
+| Home education swipe | Cycle mindful food tip cards |
 | Food card body tap | Food Detail |
 | Food `+` button | Log with default portion, toast (no detail page) |
 | Plan meal `+` | Search → log to that meal + selected date |
@@ -128,27 +127,22 @@ BottomNav: [ Home | Search | Plan ]
 ┌─────────────────────────────────┐
 │ [Logo] Food                     │
 ├─────────────────────────────────┤
-│ [Kcal] [Protein] [Fat] [Carbs]  │  ← PageView, swipe L/R
-├─────────────────────────────────┤
-│ 🔍 Search food...               │  ← tap → Search tab
+│ Eat mindfully                   │
+│ ┌─────────────────────────────┐ │  ← swipeable education cards
+│ │ Portion · Pairing · Organ   │ │  daily-rotating Indian food tips
+│ └─────────────────────────────┘ │
 ├─────────────────────────────────┤
 │ Recent             See all →    │  ← hidden until first log
-│ ┌────┐ ┌────┐ ┌────┐ ...       │
 │ Quick add          See all →    │
 │ ┌────┐ ┌────┐ ┌────┐ ┌────┐    │  ← horizontal scroll
-│ │img │ │img │ │img │ │... │    │  real food images
-│ └────┘ └────┘ └────┘ └────┘    │
 │ High protein                    │
-│ ┌────┐ ┌────┐ ...               │
 └─────────────────────────────────┘
 ```
 
 | Element | Requirement |
 |---------|-------------|
 | App bar | App logo + "Food" title |
-| Macro strip | 4 cards in `PageView`: value/goal, progress bar, semantic color. Swipe syncs dots. |
-| Macro tap | Navigate to Plan, today selected |
-| Search bar | Fake input (not editable on Home). Tap → Search + autofocus |
+| Education carousel | Daily-rotating cards: portions, pairings, organ benefits, mindful tips. Rich typography, 6 unique layouts. Swipe L/R with page counter. |
 | Food sections | Config-driven section labels + food ID lists; **Recent** is dynamic from last 10 logged foods |
 | Food card | **Real image**, name, kcal, portion + protein line, orange `+` bottom-right |
 | Card body tap | Food Detail |
@@ -600,9 +594,7 @@ Execute in order. Mark phase complete in PR/commit message.
 
 | Action | Result |
 |--------|--------|
-| Home macro swipe | Cycle macro cards |
-| Home macro tap | Plan → today |
-| Home search tap | Search tab, focus input |
+| Home education swipe | Cycle daily food education cards |
 | Home food `+` | Log today, toast |
 | Home food card | Food Detail |
 | Search `+` (app bar) | Add Custom Food |

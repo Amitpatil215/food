@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:food/config/home_sections.dart';
+import 'package:food/features/home/widgets/food_education_carousel.dart';
 import 'package:food/features/home/widgets/food_section_row.dart';
 import 'package:food/features/home/widgets/recent_section_row.dart';
-import 'package:food/features/home/widgets/home_search_bar.dart';
-import 'package:food/features/home/widgets/macro_strip.dart';
 import 'package:food/providers/food_provider.dart';
 import 'package:food/providers/log_provider.dart';
 import 'package:food/theme/app_theme.dart';
 import 'package:food/widgets/app_logo.dart';
 import 'package:food/widgets/food_grid_skeleton.dart';
-import 'package:food/widgets/skeleton_box.dart';
 import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -49,17 +47,11 @@ class _HomeScreenState extends State<HomeScreen> {
       body: food.isLoading
           ? ListView(
               padding: const EdgeInsets.only(bottom: 24),
-              children: [
-                const SizedBox(height: 8),
-                const MacroCardSkeleton(),
-                const SizedBox(height: 16),
-                const SkeletonBox(
-                  width: double.infinity,
-                  height: 48,
-                  borderRadius: 12,
-                ),
-                const SizedBox(height: 24),
-                const FoodGridSkeleton(itemCount: 4),
+              children: const [
+                SizedBox(height: 8),
+                EducationCarouselSkeleton(),
+                SizedBox(height: 24),
+                FoodGridSkeleton(itemCount: 4),
               ],
             )
           : RefreshIndicator(
@@ -72,9 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.only(bottom: 24),
                 children: [
                   const SizedBox(height: 8),
-                  const MacroStrip(),
-                  const SizedBox(height: 16),
-                  const HomeSearchBar(),
+                  const FoodEducationCarousel(),
                   const SizedBox(height: 8),
                   const RecentSectionRow(),
                   ...homeSections.map(
