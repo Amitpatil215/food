@@ -132,6 +132,8 @@ BottomNav: [ Home | Search | Plan ]
 ├─────────────────────────────────┤
 │ 🔍 Search food...               │  ← tap → Search tab
 ├─────────────────────────────────┤
+│ Recent             See all →    │  ← hidden until first log
+│ ┌────┐ ┌────┐ ┌────┐ ...       │
 │ Quick add          See all →    │
 │ ┌────┐ ┌────┐ ┌────┐ ┌────┐    │  ← horizontal scroll
 │ │img │ │img │ │img │ │... │    │  real food images
@@ -147,12 +149,12 @@ BottomNav: [ Home | Search | Plan ]
 | Macro strip | 4 cards in `PageView`: value/goal, progress bar, semantic color. Swipe syncs dots. |
 | Macro tap | Navigate to Plan, today selected |
 | Search bar | Fake input (not editable on Home). Tap → Search + autofocus |
-| Food sections | Config-driven section labels + food ID lists |
+| Food sections | Config-driven section labels + food ID lists; **Recent** is dynamic from last 10 logged foods |
 | Food card | **Real image**, name, kcal, portion + protein line, orange `+` bottom-right |
 | Card body tap | Food Detail |
 | `+` tap | Log to today, default portion, toast |
 
-**Sections (v1):** Quick add, High protein, Low cal, Veg.
+**Sections (v1):** Recent (last 10 logged, dynamic), Quick add, High protein, Low cal, Veg.
 
 ---
 

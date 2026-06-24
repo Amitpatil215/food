@@ -34,6 +34,7 @@ class FoodProvider extends ChangeNotifier {
   String? _error;
 
   List<FoodItemModel> get foods => List.unmodifiable(_foods);
+  List<String> get recentFoodIds => List.unmodifiable(_recentFoodIds);
   String get searchQuery => _searchQuery;
   Set<String> get activeFilters => Set.unmodifiable(_activeFilters);
   bool get isLoading => _isLoading;

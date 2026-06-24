@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:food/config/home_sections.dart';
 import 'package:food/features/home/widgets/food_section_row.dart';
+import 'package:food/features/home/widgets/recent_section_row.dart';
 import 'package:food/features/home/widgets/home_search_bar.dart';
 import 'package:food/features/home/widgets/macro_strip.dart';
 import 'package:food/providers/food_provider.dart';
@@ -75,6 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 16),
                   const HomeSearchBar(),
                   const SizedBox(height: 8),
+                  const RecentSectionRow(),
                   ...homeSections.map(
                     (s) => FoodSectionRow(section: s),
                   ),
