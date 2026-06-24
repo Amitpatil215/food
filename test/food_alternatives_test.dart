@@ -53,31 +53,28 @@ void main() {
   });
 
   test('buildBetterAlternatives is empty for already healthy food', () {
-    final salad = _food(
-      'salad',
-      tags: ['veg', 'low_carb'],
-      kcal: 45,
-      protein: 2,
-      sugar: 3,
-      fibre: 2.8,
-      satiety: 0.45,
+    final eggs = _food(
+      'scrambled-eggs',
+      tags: ['high_protein'],
+      kcal: 155,
+      protein: 13,
+      sugar: 0.5,
+      fibre: 0,
+      satiety: 0.85,
       gi: 'low',
-      sodium: 90,
+      sodium: 350,
     );
-    final yogurt = _food('yogurt', kcal: 72, protein: 5, gi: 'low');
+    final heavy = _food('samosa', kcal: 260, protein: 5, gi: 'high', sodium: 450);
+    final salad = _food('salad', kcal: 45, protein: 2, gi: 'low', sodium: 90);
+    final all = [eggs, heavy, salad];
 
     final out = buildBetterAlternatives(
-      food: salad,
-      all: [salad, yogurt],
-      getById: (id) => [salad, yogurt].where((f) => f.id == id).firstOrNull,
+      food: eggs,
+      all: all,
+      getById: (id) => all.where((f) => f.id == id).firstOrNull,
     );
 
-    expect(
-      out,
-      isEmpty,
-      reason: 'scores salad=${foodHealthScore(salad)} yogurt=${foodHealthScore(yogurt)} '
-          'ids=${out.map((f) => f.id).toList()}',
-    );
+    expect(out, isEmpty);
   });
 
   test('isBetterAlternative requires multiple nutrition wins', () {

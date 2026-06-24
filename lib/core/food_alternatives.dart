@@ -56,6 +56,15 @@ bool _sharesMealContext(FoodItemModel a, FoodItemModel b) {
   return curatedAlternatives[a.id]?.contains(b.id) ?? false;
 }
 
+bool shouldSuggestAlternatives(FoodItemModel food, List<FoodItemModel> all) {
+  if (curatedAlternatives.containsKey(food.id)) return true;
+  if (all.length < 2) return false;
+
+  final scores = all.map(foodHealthScore).toList()..sort();
+  final median = scores[scores.length ~/ 2];
+  return foodHealthScore(food) < median;
+}
+
 /// Better swaps for [food] — curated first, then similar tagged foods.
 List<FoodItemModel> buildBetterAlternatives({
   required FoodItemModel food,
@@ -63,6 +72,8 @@ List<FoodItemModel> buildBetterAlternatives({
   required FoodItemModel? Function(String id) getById,
   int limit = 6,
 }) {
+  if (!shouldSuggestAlternatives(food, all)) return [];
+
   final seen = <String>{food.id};
   final out = <FoodItemModel>[];
 
