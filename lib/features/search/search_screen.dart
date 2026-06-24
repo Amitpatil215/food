@@ -150,7 +150,6 @@ class _SearchScreenState extends State<SearchScreen> {
                         builder: (_) => FoodDetailScreen(
                           foodId: item.id,
                           logDate: nav.pendingLogDate,
-                          mealType: nav.pendingMealType,
                         ),
                       ),
                     ),

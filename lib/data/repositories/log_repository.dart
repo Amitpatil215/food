@@ -1,4 +1,7 @@
 import 'package:drift/drift.dart';
+import 'package:food/core/date_utils.dart';
+import 'package:food/core/meal_time.dart';
+import 'package:food/core/timeline_utils.dart';
 import 'package:food/data/database/app_database.dart';
 import 'package:food/data/models/daily_macros.dart';
 import 'package:food/data/models/food_item_model.dart';
@@ -16,13 +19,9 @@ class LogRepository {
 
   Future<List<LogEntryModel>> getByDate(String date) async {
     final rows = await (_db.select(_db.logEntries)
-          ..where((t) => t.date.equals(date))
-          ..orderBy([
-            (t) => OrderingTerm(expression: t.mealType),
-            (t) => OrderingTerm(expression: t.sortOrder),
-          ]))
+          ..where((t) => t.date.equals(date)))
         .get();
-    return rows.map(LogEntryModel.fromRow).toList();
+    return sortEntriesByTime(rows.map(LogEntryModel.fromRow).toList());
   }
 
   Future<List<String>> getRecentFoodIds({int limit = 10}) async {
@@ -42,21 +41,25 @@ class LogRepository {
   Future<LogEntryModel> add({
     required String foodItemId,
     required String date,
-    required String mealType,
     required double portionGrams,
     DateTime? loggedAt,
+    String? mealType,
   }) async {
     if (portionGrams < minPortionG) {
       throw ArgumentError('Portion must be at least ${minPortionG}g');
     }
+    final day = parseLogDate(date);
+    final at = loggedAt ?? defaultLogTimeForDay(day);
+    final meal = mealType ?? mealTypeForTime(at);
+
     final entry = LogEntryModel(
       id: _uuid.v4(),
       foodItemId: foodItemId,
       date: date,
-      mealType: mealType,
+      mealType: meal,
       portionGrams: portionGrams,
-      loggedAt: loggedAt ?? DateTime.now(),
-      sortOrder: await _nextSortOrder(date, mealType),
+      loggedAt: at,
+      sortOrder: await _nextSortOrder(date),
     );
     await _db.into(_db.logEntries).insert(entry.toCompanion());
     return entry;
@@ -71,23 +74,14 @@ class LogRepository {
     );
   }
 
-  Future<void> updateMeal(String id, String mealType) async {
-    final row = await (_db.select(_db.logEntries)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
-    if (row == null) return;
-    final order = await _nextSortOrder(row.date, mealType);
+  Future<void> updateLoggedAt(String id, DateTime loggedAt) async {
+    final meal = mealTypeForTime(loggedAt);
     await (_db.update(_db.logEntries)..where((t) => t.id.equals(id))).write(
-      LogEntriesCompanion(mealType: Value(mealType), sortOrder: Value(order)),
+      LogEntriesCompanion(
+        loggedAt: Value(loggedAt),
+        mealType: Value(meal),
+      ),
     );
-  }
-
-  Future<void> reorder(String date, String mealType, List<String> orderedIds) {
-    return _db.transaction(() async {
-      for (var i = 0; i < orderedIds.length; i++) {
-        await (_db.update(_db.logEntries)..where((t) => t.id.equals(orderedIds[i])))
-            .write(LogEntriesCompanion(sortOrder: Value(i)));
-      }
-    });
   }
 
   Future<void> delete(String id) async {
@@ -115,14 +109,11 @@ class LogRepository {
     );
   }
 
-  Future<int> _nextSortOrder(String date, String mealType) async {
+  Future<int> _nextSortOrder(String date) async {
     final expr = _db.logEntries.sortOrder.max();
     final query = _db.selectOnly(_db.logEntries)
       ..addColumns([expr])
-      ..where(
-        _db.logEntries.date.equals(date) &
-            _db.logEntries.mealType.equals(mealType),
-      );
+      ..where(_db.logEntries.date.equals(date));
     final max = await query.map((r) => r.read(expr)).getSingleOrNull();
     return (max ?? -1) + 1;
   }

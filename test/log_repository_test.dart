@@ -26,11 +26,12 @@ void main() {
     final entry = await logRepo.add(
       foodItemId: 'food-1',
       date: date,
-      mealType: MealType.breakfast,
       portionGrams: 100,
+      loggedAt: DateTime(2025, 6, 24, 9),
     );
 
     expect(entry.portionGrams, 100);
+    expect(entry.mealType, MealType.breakfast);
 
     await logRepo.updatePortion(entry.id, 200);
     final rows = await logRepo.getByDate(date);
@@ -44,24 +45,22 @@ void main() {
     expect(await logRepo.getByDate(date), isEmpty);
   });
 
-  test('reorder updates sortOrder', () async {
+  test('updateLoggedAt shifts meal label', () async {
     final date = formatLogDate(DateTime(2025, 6, 24));
-    final a = await logRepo.add(
+    final entry = await logRepo.add(
       foodItemId: 'food-1',
       date: date,
-      mealType: MealType.lunch,
       portionGrams: 100,
-    );
-    final b = await logRepo.add(
-      foodItemId: 'food-1',
-      date: date,
-      mealType: MealType.lunch,
-      portionGrams: 100,
+      loggedAt: DateTime(2025, 6, 24, 9),
     );
 
-    await logRepo.reorder(date, MealType.lunch, [b.id, a.id]);
+    await logRepo.updateLoggedAt(
+      entry.id,
+      DateTime(2025, 6, 24, 14, 30),
+    );
     final rows = await logRepo.getByDate(date);
-    expect(rows.map((e) => e.id).toList(), [b.id, a.id]);
+    expect(rows.single.mealType, MealType.lunch);
+    expect(rows.single.loggedAt.hour, 14);
   });
 
   test('getRecentFoodIds returns latest unique foods', () async {
@@ -72,14 +71,12 @@ void main() {
     await logRepo.add(
       foodItemId: 'food-1',
       date: d1,
-      mealType: MealType.snacks,
       portionGrams: 50,
       loggedAt: DateTime(2025, 6, 20, 8),
     );
     await logRepo.add(
       foodItemId: 'food-2',
       date: d2,
-      mealType: MealType.snacks,
       portionGrams: 50,
       loggedAt: DateTime(2025, 6, 21, 9),
     );

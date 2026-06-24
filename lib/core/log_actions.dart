@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:food/core/date_utils.dart';
-import 'package:food/data/constants/meal_type.dart';
+import 'package:food/core/meal_time.dart';
+import 'package:food/core/timeline_utils.dart';
 import 'package:food/providers/food_provider.dart';
 import 'package:food/providers/log_provider.dart';
 import 'package:food/providers/navigation_provider.dart';
 import 'package:provider/provider.dart';
 
-/// Adds a food to the log, honoring Plan→Search pending date/meal if set.
+/// Adds a food to the log at the current time (or noon on other days).
 Future<void> addFoodToLog(
   BuildContext context,
   String foodId, {
@@ -18,22 +19,29 @@ Future<void> addFoodToLog(
   final item = food.getById(foodId);
   if (item == null) return;
 
-  final date = nav.pendingLogDate ?? DateTime.now();
-  final meal = nav.pendingMealType ?? MealType.breakfast;
+  final day = nav.pendingLogDate ?? DateTime.now();
+  final loggedAt = defaultLogTimeForDay(day);
   final hadPending = nav.hasPendingLog;
 
-  await log.addLog(foodItemId: foodId, date: date, mealType: meal);
+  await log.addLog(
+    foodItemId: foodId,
+    date: day,
+    loggedAt: loggedAt,
+  );
   await food.refresh();
   nav.clearPendingLog();
 
   if (!context.mounted) return;
 
-  final dayLabel = isSameCalendarDay(date, DateTime.now())
+  final dayLabel = isSameCalendarDay(day, DateTime.now())
       ? 'today'
-      : formatLogDate(date);
-  final mealLabel = MealType.labels[meal] ?? meal;
+      : formatLogDate(day);
   ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text('Added ${item.name} to $mealLabel ($dayLabel)')),
+    SnackBar(
+      content: Text(
+        'Logged ${item.name} at ${formatTimelineTime(loggedAt)} ($dayLabel)',
+      ),
+    ),
   );
 
   if (hadPending && returnToPlanWhenPending) {

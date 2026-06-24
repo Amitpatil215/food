@@ -12,10 +12,10 @@ class PlanEmptyDay extends StatelessWidget {
     return EmptyState(
       icon: Icons.restaurant_outlined,
       title: 'Nothing logged yet',
-      message: 'Tap + on a meal below or search to add food.',
-      actionLabel: 'Search food',
-      onAction: () => context.read<NavigationProvider>().goToSearch(
-            autofocus: true,
+      message: 'Tap Log food below to add an entry at the current time.',
+      actionLabel: 'Log food',
+      onAction: () => context.read<NavigationProvider>().goToSearchForDay(
+            date: DateTime.now(),
           ),
     );
   }

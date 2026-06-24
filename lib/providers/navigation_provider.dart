@@ -1,17 +1,15 @@
 import 'package:flutter/foundation.dart';
 
-/// Bottom navigation + optional Plan→Search log target.
+/// Bottom navigation + optional Plan→Search log target date.
 class NavigationProvider extends ChangeNotifier {
   int _currentIndex = 0;
   bool _searchAutofocus = false;
   DateTime? _pendingLogDate;
-  String? _pendingMealType;
 
   int get currentIndex => _currentIndex;
   bool get searchAutofocus => _searchAutofocus;
   DateTime? get pendingLogDate => _pendingLogDate;
-  String? get pendingMealType => _pendingMealType;
-  bool get hasPendingLog => _pendingLogDate != null && _pendingMealType != null;
+  bool get hasPendingLog => _pendingLogDate != null;
 
   void setIndex(int index) {
     if (_currentIndex == index) return;
@@ -29,20 +27,17 @@ class NavigationProvider extends ChangeNotifier {
 
   void goToPlan() => setIndex(2);
 
-  void goToSearchForMeal({
+  void goToSearchForDay({
     required DateTime date,
-    required String mealType,
     bool autofocus = true,
   }) {
     _pendingLogDate = DateTime(date.year, date.month, date.day);
-    _pendingMealType = mealType;
     goToSearch(autofocus: autofocus);
   }
 
   void clearPendingLog() {
-    if (_pendingLogDate == null && _pendingMealType == null) return;
+    if (_pendingLogDate == null) return;
     _pendingLogDate = null;
-    _pendingMealType = null;
     notifyListeners();
   }
 

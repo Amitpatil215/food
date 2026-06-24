@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:food/core/meal_time.dart';
 import 'package:food/core/nutrition_utils.dart';
+import 'package:food/core/timeline_utils.dart';
 import 'package:food/core/vitamin_info.dart';
-import 'package:food/data/constants/meal_type.dart';
 import 'package:food/data/models/food_item_model.dart';
 import 'package:food/providers/food_provider.dart';
 import 'package:food/providers/log_provider.dart';
@@ -23,12 +24,12 @@ class FoodDetailScreen extends StatefulWidget {
     super.key,
     required this.foodId,
     this.logDate,
-    this.mealType,
+    this.loggedAt,
   });
 
   final String foodId;
   final DateTime? logDate;
-  final String? mealType;
+  final DateTime? loggedAt;
 
   @override
   State<FoodDetailScreen> createState() => _FoodDetailScreenState();
@@ -58,8 +59,15 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
         _targetDate.day == now.day;
   }
 
+  DateTime get _loggedAt {
+    if (widget.loggedAt != null) return widget.loggedAt!;
+    return defaultLogTimeForDay(_targetDate);
+  }
+
   String get _logLabel {
-    if (_isToday) return 'Log to today';
+    if (_isToday) {
+      return 'Log at ${formatTimelineTime(_loggedAt)}';
+    }
     final fmt = DateFormat('EEE d');
     return 'Log to ${fmt.format(_targetDate)}';
   }
@@ -71,15 +79,14 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     final nav = context.read<NavigationProvider>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final hadPlanContext =
-        widget.logDate != null || widget.mealType != null || nav.hasPendingLog;
+    final hadPlanContext = widget.logDate != null || nav.hasPendingLog;
 
     try {
       await log.addLog(
         foodItemId: food.id,
         date: _targetDate,
-        mealType: widget.mealType ?? nav.pendingMealType ?? MealType.breakfast,
         portionGrams: _portionG,
+        loggedAt: _loggedAt,
       );
       await foodProvider.refresh();
       nav.clearPendingLog();

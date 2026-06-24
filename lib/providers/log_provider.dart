@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:food/core/date_utils.dart';
+import 'package:food/core/meal_time.dart';
+import 'package:food/core/timeline_utils.dart';
 import 'package:food/data/app_services.dart';
-import 'package:food/data/constants/meal_type.dart';
 import 'package:food/data/models/daily_macros.dart';
 import 'package:food/data/models/food_item_model.dart';
 import 'package:food/data/models/log_entry_model.dart';
@@ -34,9 +35,6 @@ class LogProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get error => _error;
 
-  List<LogEntryModel> entriesForMeal(String mealType) =>
-      _entries.where((e) => e.mealType == mealType).toList();
-
   Future<void> loadForDate(DateTime date) async {
     final key = formatLogDate(date);
     _isLoading = true;
@@ -66,19 +64,20 @@ class LogProvider extends ChangeNotifier {
   Future<LogEntryModel> addLog({
     required String foodItemId,
     required DateTime date,
-    String mealType = MealType.breakfast,
     double? portionGrams,
     DateTime? loggedAt,
   }) async {
     final food = await foodRepo.getById(foodItemId);
     if (food == null) throw StateError('Food not found');
 
+    final day = DateTime(date.year, date.month, date.day);
+    final at = loggedAt ?? defaultLogTimeForDay(day);
+
     final entry = await logRepo.add(
       foodItemId: foodItemId,
-      date: formatLogDate(date),
-      mealType: mealType,
+      date: formatLogDate(day),
       portionGrams: portionGrams ?? food.defaultPortionG,
-      loggedAt: loggedAt,
+      loggedAt: at,
     );
     await reload();
     return entry;
@@ -89,17 +88,26 @@ class LogProvider extends ChangeNotifier {
     await reload();
   }
 
-  Future<void> updateMeal(String entryId, String mealType) async {
-    await logRepo.updateMeal(entryId, mealType);
+  Future<void> updateLoggedAt(String entryId, DateTime loggedAt) async {
+    await logRepo.updateLoggedAt(entryId, loggedAt);
     await reload();
   }
 
-  Future<void> reorderMeal(
-    String date,
-    String mealType,
-    List<String> orderedIds,
-  ) async {
-    await logRepo.reorder(date, mealType, orderedIds);
+  Future<void> nudgeEntryTime(String entryId, int deltaMinutes) async {
+    LogEntryModel? found;
+    for (final e in _entries) {
+      if (e.id == entryId) {
+        found = e;
+        break;
+      }
+    }
+    if (found == null) return;
+
+    final day = parseLogDate(found.date);
+    final next = shiftLogTime(found.loggedAt, deltaMinutes, day);
+    if (next == found.loggedAt) return;
+
+    await logRepo.updateLoggedAt(entryId, next);
     await reload();
   }
 

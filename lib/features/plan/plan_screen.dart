@@ -7,7 +7,6 @@ import 'package:food/features/plan/widgets/date_strip.dart';
 import 'package:food/core/daily_insights.dart';
 import 'package:food/features/plan/widgets/plan_insight_carousel.dart';
 import 'package:food/features/plan/widgets/plan_day_list.dart';
-import 'package:food/features/plan/widgets/plan_empty_day.dart';
 import 'package:food/providers/settings_provider.dart';
 import 'package:food/theme/app_theme.dart';
 import 'package:food/widgets/food_grid_skeleton.dart';
@@ -101,12 +100,10 @@ class _PlanScreenState extends State<PlanScreen> {
                       child: Text(log.error!, textAlign: TextAlign.center),
                     ),
                   const SizedBox(height: 16),
-                  if (entries.isEmpty) const PlanEmptyDay(),
                   if (macros != null)
                     PlanDayList(
                       entries: entries,
                       logDate: dateProv.selectedDate,
-                      dateKey: dateKey,
                     ),
                   const SizedBox(height: 24),
                 ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:food/data/constants/meal_type.dart';
+import 'package:food/core/meal_time.dart';
+import 'package:food/core/timeline_utils.dart';
 import 'package:food/data/models/food_item_model.dart';
 import 'package:food/data/models/log_entry_model.dart';
 import 'package:food/providers/log_provider.dart';
@@ -7,16 +8,18 @@ import 'package:food/theme/app_theme.dart';
 import 'package:food/widgets/portion_stepper.dart';
 import 'package:provider/provider.dart';
 
-/// Bottom sheet to edit portion and reassign meal for a log entry.
+/// Bottom sheet to edit portion and time for a log entry.
 class EditLogSheet extends StatefulWidget {
   const EditLogSheet({
     super.key,
     required this.entry,
     required this.food,
+    required this.logDate,
   });
 
   final LogEntryModel entry;
   final FoodItemModel food;
+  final DateTime logDate;
 
   @override
   State<EditLogSheet> createState() => _EditLogSheetState();
@@ -24,13 +27,13 @@ class EditLogSheet extends StatefulWidget {
 
 class _EditLogSheetState extends State<EditLogSheet> {
   late double _grams;
-  late String _meal;
+  late TimeOfDay _time;
 
   @override
   void initState() {
     super.initState();
     _grams = widget.entry.portionGrams;
-    _meal = widget.entry.mealType;
+    _time = TimeOfDay.fromDateTime(widget.entry.loggedAt);
   }
 
   Future<void> _save() async {
@@ -38,8 +41,15 @@ class _EditLogSheetState extends State<EditLogSheet> {
     if (_grams != widget.entry.portionGrams) {
       await log.updatePortion(widget.entry.id, _grams);
     }
-    if (_meal != widget.entry.mealType) {
-      await log.updateMeal(widget.entry.id, _meal);
+    final newAt = combineDayAndTime(widget.logDate, DateTime(
+      widget.logDate.year,
+      widget.logDate.month,
+      widget.logDate.day,
+      _time.hour,
+      _time.minute,
+    ));
+    if (newAt != widget.entry.loggedAt) {
+      await log.updateLoggedAt(widget.entry.id, newAt);
     }
     if (mounted) Navigator.pop(context);
   }
@@ -47,6 +57,13 @@ class _EditLogSheetState extends State<EditLogSheet> {
   @override
   Widget build(BuildContext context) {
     final kcal = widget.food.kcalForPortion(_grams).round();
+    final preview = combineDayAndTime(widget.logDate, DateTime(
+      widget.logDate.year,
+      widget.logDate.month,
+      widget.logDate.day,
+      _time.hour,
+      _time.minute,
+    ));
 
     return Padding(
       padding: EdgeInsets.only(
@@ -73,25 +90,26 @@ class _EditLogSheetState extends State<EditLogSheet> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),
-          PortionStepper(grams: _grams, onChanged: (g) => setState(() => _grams = g)),
+          PortionStepper(
+            grams: _grams,
+            onChanged: (g) => setState(() => _grams = g),
+          ),
           const SizedBox(height: 20),
-          Text('Meal', style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: MealType.all.map((meal) {
-              final selected = _meal == meal;
-              return ChoiceChip(
-                label: Text(MealType.labels[meal] ?? meal),
-                selected: selected,
-                onSelected: (_) => setState(() => _meal = meal),
-                selectedColor: AppColors.accent.withOpacity(0.3),
-                labelStyle: TextStyle(
-                  color: selected ? AppColors.accent : AppColors.textPrimary,
-                ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text('Time', style: Theme.of(context).textTheme.bodySmall),
+            subtitle: Text(
+              '${formatTimelineTime(preview)} · ${mealLabelForTime(preview)}',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            trailing: const Icon(Icons.schedule),
+            onTap: () async {
+              final picked = await showTimePicker(
+                context: context,
+                initialTime: _time,
               );
-            }).toList(),
+              if (picked != null) setState(() => _time = picked);
+            },
           ),
           const SizedBox(height: 24),
           FilledButton(
