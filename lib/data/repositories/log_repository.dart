@@ -24,6 +24,17 @@ class LogRepository {
     return sortEntriesByTime(rows.map(LogEntryModel.fromRow).toList());
   }
 
+  /// Latest log strictly before [before] (any prior day or earlier same day).
+  Future<LogEntryModel?> getLastEntryBefore(DateTime before) async {
+    final rows = await (_db.select(_db.logEntries)
+          ..where((t) => t.loggedAt.isSmallerThanValue(before))
+          ..orderBy([(t) => OrderingTerm.desc(t.loggedAt)])
+          ..limit(1))
+        .get();
+    if (rows.isEmpty) return null;
+    return LogEntryModel.fromRow(rows.first);
+  }
+
   Future<List<String>> getRecentFoodIds({int limit = 10}) async {
     final rows = await (_db.select(_db.logEntries)
           ..orderBy([(t) => OrderingTerm.desc(t.loggedAt)])

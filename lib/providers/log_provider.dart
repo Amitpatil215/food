@@ -61,6 +61,9 @@ class LogProvider extends ChangeNotifier {
   Future<FoodItemModel?> foodForEntry(LogEntryModel entry) =>
       foodRepo.getById(entry.foodItemId);
 
+  Future<LogEntryModel?> lastEntryBefore(DateTime before) =>
+      logRepo.getLastEntryBefore(before);
+
   Future<LogEntryModel> addLog({
     required String foodItemId,
     required DateTime date,
