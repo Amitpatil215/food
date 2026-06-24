@@ -146,19 +146,6 @@ final portionEducationCards = <FoodEducationCard>[
     ],
   ),
   FoodEducationCard(
-    id: 'palak-lemon',
-    style: EducationStyle.pairing,
-    category: 'Pair smart',
-    accent: AppColors.carbs,
-    pairBefore: 'Palak / saag',
-    pairAfter: 'Squeeze of lemon',
-    phrases: [
-      const EduPhrase('Vitamin C can boost '),
-      const EduPhrase('iron absorption', accent: true, bold: true),
-      const EduPhrase(' from greens up to 3×.'),
-    ],
-  ),
-  FoodEducationCard(
     id: 'chai-timing',
     style: EducationStyle.insight,
     category: 'Timing',

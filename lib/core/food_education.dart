@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:food/core/food_education_more.dart';
 import 'package:food/core/food_education_portions.dart';
 import 'package:food/core/food_education_wellness.dart';
 import 'package:food/theme/app_theme.dart';
@@ -71,10 +72,11 @@ class FoodEducationCard {
 List<FoodEducationCard> get allFoodEducationCards => [
       ...portionEducationCards,
       ...wellnessEducationCards,
+      ...moreEducationCards,
     ];
 
 /// Picks a fresh subset daily so Home feels dynamic but stable through the day.
-List<FoodEducationCard> dailyEducationCards(DateTime date, {int count = 14}) {
+List<FoodEducationCard> dailyEducationCards(DateTime date, {int count = 20}) {
   final dayOfYear = date.difference(DateTime(date.year)).inDays;
   final seed = date.year * 400 + dayOfYear;
   final rng = Random(seed);
