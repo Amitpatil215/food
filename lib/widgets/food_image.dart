@@ -23,7 +23,9 @@ class FoodImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget image;
+    if (path.isEmpty) return _fallback(context, null, null);
+
+    final Widget image;
     if (source == 'local') {
       image = Image.file(
         File(path),

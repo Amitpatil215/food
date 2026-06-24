@@ -581,8 +581,8 @@ Execute in order. Mark phase complete in PR/commit message.
 | **1** | Foundation | ✅ Deps, theme, logo, 3-tab shell, empty providers |
 | **2** | Drift + seed | ✅ Tables, JSON seed, images, `seedIfNeeded()` |
 | **3** | Providers/repos | ✅ Full data layer, filters, log CRUD, unit tests |
-| **4** | Shared widgets | `FoodImage`, `FoodGridTile`, macro cards, etc. |
-| **9** | Add custom food | Form screen, image picker, CRUD (early — validates DB) |
+| **4** | Shared widgets | ✅ Macro, portion, sugar, satiety, digestion, body, vitamin widgets |
+| **9** | Add custom food | ✅ Form screen, image picker, CRUD, Search nav |
 | **5** | Home | Macro swipe, search shortcut, section rows |
 | **6** | Search | Grid, filters, quick-add |
 | **8** | Food detail | Portion, sugar, satiety, vitamins, log CTA |
@@ -687,7 +687,8 @@ Execute in order. Mark phase complete in PR/commit message.
 
 | Date | Change |
 |------|--------|
-| 2025-06-24 | Phase 3 complete: providers, full repos, ImageService, unit tests |
+| 2025-06-24 | Phase 9 complete: Add Food screen with gallery/camera image |
+| 2025-06-24 | Phase 4 complete: shared insight widgets + nutrition utils |
 | 2025-06-24 | Phase 2 complete: Drift DB, JSON seed, 15 foods, Search preview grid |
 | 2025-06-24 | Phase 1 complete: theme, logo, nav shell, Provider scaffold |
 | 2025-06-24 | Initial plan: Provider, Drift, JSON seed, custom foods, real images, logo |

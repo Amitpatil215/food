@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:food/features/add_food/add_food_screen.dart';
 import 'package:food/providers/food_provider.dart';
 import 'package:food/providers/log_provider.dart';
 import 'package:food/theme/app_theme.dart';
@@ -58,7 +59,10 @@ class _SearchScreenState extends State<SearchScreen> {
           IconButton(
             icon: const Icon(Icons.add),
             tooltip: 'Add custom food',
-            onPressed: () {},
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AddFoodScreen()),
+            ),
           ),
         ],
       ),
