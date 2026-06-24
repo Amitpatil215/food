@@ -1,0 +1,17 @@
+---
+description: Always follow the Food app implementation plan when building features
+alwaysApply: true
+---
+
+# Food app — implementation guide
+
+Before implementing or changing any feature in this repo:
+
+1. **Read** `docs/IMPLEMENTATION_PLAN.md` — it is the source of truth for product requirements, architecture, data model, and build phases.
+2. **Follow** the documented stack: **Provider** (state), **Drift** (persistence), **JSON seed** → Drift on install.
+3. **Respect** build phase order in the plan; do not skip ahead without completing prerequisites.
+4. **Match** the design system: dark `#0F0F0F`, accent `#FF5A1F`, Zepto/Blinkit-style cards and grids.
+5. **Use** real food images (`FoodImage` widget); seed = bundled assets, custom = gallery/camera local files.
+6. **Keep** source files under 200 lines where practical; split modules if a file grows large.
+
+When the plan and a user request conflict, ask the user before deviating. Update `docs/IMPLEMENTATION_PLAN.md` when decisions change.
