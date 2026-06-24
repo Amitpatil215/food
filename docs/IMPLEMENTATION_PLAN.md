@@ -579,7 +579,7 @@ Execute in order. Mark phase complete in PR/commit message.
 | Phase | Name | Deliverable |
 |-------|------|-------------|
 | **1** | Foundation | ✅ Deps, theme, logo, 3-tab shell, empty providers |
-| **2** | Drift + seed | Tables, JSON seed, bundled images, `seedIfNeeded()` |
+| **2** | Drift + seed | ✅ Tables, JSON seed, images, `seedIfNeeded()` |
 | **3** | Providers/repos | Full data layer wired in `main.dart` |
 | **4** | Shared widgets | `FoodImage`, `FoodGridTile`, macro cards, etc. |
 | **9** | Add custom food | Form screen, image picker, CRUD (early — validates DB) |
@@ -687,5 +687,6 @@ Execute in order. Mark phase complete in PR/commit message.
 
 | Date | Change |
 |------|--------|
+| 2025-06-24 | Phase 2 complete: Drift DB, JSON seed, 15 foods, Search preview grid |
 | 2025-06-24 | Phase 1 complete: theme, logo, nav shell, Provider scaffold |
 | 2025-06-24 | Initial plan: Provider, Drift, JSON seed, custom foods, real images, logo |

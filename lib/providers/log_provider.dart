@@ -1,15 +1,22 @@
 import 'package:flutter/foundation.dart';
+import 'package:food/data/app_services.dart';
 
-/// Meal log state — wired to Drift in Phase 3.
 class LogProvider extends ChangeNotifier {
-  bool _isLoading = false;
+  bool _isLoading = true;
+  int _entryCount = 0;
 
   bool get isLoading => _isLoading;
+  int get entryCount => _entryCount;
 
   Future<void> initialize() async {
     _isLoading = true;
     notifyListeners();
-    _isLoading = false;
-    notifyListeners();
+
+    try {
+      _entryCount = await AppServices.instance.logRepository.count();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 }
