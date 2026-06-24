@@ -26,6 +26,14 @@ dev_dependencies:
   flutter_lints: ^4.0.0
   drift_dev: ^2.22.1
   build_runner: ^2.4.13
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/logo/app_icon.png
+  adaptive_icon_background: "#0F0F0F"
+  adaptive_icon_foreground: assets/logo/app_icon.png
 
 flutter:
   uses-material-design: true

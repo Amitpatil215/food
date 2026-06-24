@@ -5,8 +5,10 @@ import 'package:food/providers/date_provider.dart';
 import 'package:food/providers/log_provider.dart';
 import 'package:food/features/plan/widgets/date_strip.dart';
 import 'package:food/features/plan/widgets/plan_day_list.dart';
+import 'package:food/features/plan/widgets/plan_empty_day.dart';
 import 'package:food/providers/settings_provider.dart';
 import 'package:food/theme/app_theme.dart';
+import 'package:food/widgets/food_grid_skeleton.dart';
 import 'package:food/widgets/macro_tile_row.dart';
 import 'package:provider/provider.dart';
 
@@ -58,8 +60,13 @@ class _PlanScreenState extends State<PlanScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Plan')),
       body: log.isLoading && macros == null
-          ? const Center(
-              child: CircularProgressIndicator(color: AppColors.accent),
+          ? ListView(
+              children: const [
+                DateStrip(),
+                SizedBox(height: 12),
+                MacroTileRowSkeleton(),
+                SizedBox(height: 24),
+              ],
             )
           : RefreshIndicator(
               color: AppColors.accent,
@@ -81,6 +88,7 @@ class _PlanScreenState extends State<PlanScreen> {
                       child: Text(log.error!, textAlign: TextAlign.center),
                     ),
                   const SizedBox(height: 16),
+                  if (entries.isEmpty) const PlanEmptyDay(),
                   if (macros != null)
                     PlanDayList(
                       entries: entries,

@@ -7,6 +7,8 @@ import 'package:food/providers/food_provider.dart';
 import 'package:food/providers/log_provider.dart';
 import 'package:food/theme/app_theme.dart';
 import 'package:food/widgets/app_logo.dart';
+import 'package:food/widgets/food_grid_skeleton.dart';
+import 'package:food/widgets/skeleton_box.dart';
 import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -44,8 +46,20 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       body: food.isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppColors.accent),
+          ? ListView(
+              padding: const EdgeInsets.only(bottom: 24),
+              children: [
+                const SizedBox(height: 8),
+                const MacroCardSkeleton(),
+                const SizedBox(height: 16),
+                const SkeletonBox(
+                  width: double.infinity,
+                  height: 48,
+                  borderRadius: 12,
+                ),
+                const SizedBox(height: 24),
+                const FoodGridSkeleton(itemCount: 4),
+              ],
             )
           : RefreshIndicator(
               color: AppColors.accent,

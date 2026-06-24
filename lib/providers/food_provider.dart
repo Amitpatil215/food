@@ -132,6 +132,10 @@ class FoodProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get hasSearchOrFilters =>
+      _searchQuery.trim().isNotEmpty ||
+      !_activeFilters.contains(FoodFilter.all);
+
   void clearFilters() {
     _activeFilters
       ..clear()

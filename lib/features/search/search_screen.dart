@@ -6,6 +6,8 @@ import 'package:food/providers/food_provider.dart';
 import 'package:food/providers/navigation_provider.dart';
 import 'package:food/theme/app_theme.dart';
 import 'package:food/widgets/filter_chip_row.dart';
+import 'package:food/widgets/empty_state.dart';
+import 'package:food/widgets/food_grid_skeleton.dart';
 import 'package:food/widgets/food_grid_tile.dart';
 import 'package:provider/provider.dart';
 
@@ -36,6 +38,11 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Future<void> _quickAdd(BuildContext context, String foodId) =>
       addFoodToLog(context, foodId);
+
+  void _clearFilters() {
+    context.read<FoodProvider>().clearFilters();
+    _controller.clear();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -100,20 +107,26 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
           ),
           if (food.isLoading)
-            const Expanded(
-              child: Center(
-                child: CircularProgressIndicator(color: AppColors.accent),
+            const Expanded(child: FoodGridSkeleton())
+          else if (food.error != null)
+            Expanded(
+              child: EmptyState(
+                icon: Icons.error_outline,
+                title: 'Could not load foods',
+                message: food.error!,
               ),
             )
-          else if (food.error != null)
-            Expanded(child: Center(child: Text(food.error!)))
           else if (results.isEmpty)
             Expanded(
-              child: Center(
-                child: Text(
-                  'No results',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+              child: EmptyState(
+                icon: Icons.search_off,
+                title: 'No results',
+                message: food.hasSearchOrFilters
+                    ? 'Try a different search or clear your filters.'
+                    : 'Add a custom food with the + button above.',
+                actionLabel:
+                    food.hasSearchOrFilters ? 'Clear filters' : null,
+                onAction: food.hasSearchOrFilters ? _clearFilters : null,
               ),
             )
           else
