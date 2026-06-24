@@ -11,6 +11,7 @@ abstract final class RdaValues {
   static const vitB6 = 1.7;
   static const vitB9 = 400.0;
   static const vitK = 120.0;
+  static const biotin = 30.0;
   static const calcium = 1000.0;
   static const iron = 18.0;
 }
@@ -101,5 +102,13 @@ final vitaminCatalog = <String, VitaminInfo>{
     rda: RdaValues.vitK,
     bodyFunction: 'Clotting',
     barColor: AppColors.carbs,
+  ),
+  'biotin': const VitaminInfo(
+    key: 'biotin',
+    label: 'Biotin',
+    unit: 'mcg',
+    rda: RdaValues.biotin,
+    bodyFunction: 'Hair, skin, nails',
+    barColor: AppColors.protein,
   ),
 };
