@@ -14,6 +14,7 @@ import 'package:food/widgets/macro_tile_row.dart';
 import 'package:food/widgets/portion_stepper.dart';
 import 'package:food/widgets/satiety_bar.dart';
 import 'package:food/widgets/sugar_spoon_row.dart';
+import 'package:food/features/food_detail/widgets/better_alternatives_section.dart';
 import 'package:food/widgets/vitamin_row.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -114,6 +115,8 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
               portionG: _portionG,
               logLabel: _logLabel,
               logging: _logging,
+              logDate: widget.logDate,
+              loggedAt: widget.loggedAt,
               onPortionChanged: (g) => setState(() => _portionG = g),
               onLog: () => _logFood(food),
             ),
@@ -127,6 +130,8 @@ class _DetailBody extends StatelessWidget {
     required this.portionG,
     required this.logLabel,
     required this.logging,
+    this.logDate,
+    this.loggedAt,
     required this.onPortionChanged,
     required this.onLog,
   });
@@ -135,6 +140,8 @@ class _DetailBody extends StatelessWidget {
   final double portionG;
   final String logLabel;
   final bool logging;
+  final DateTime? logDate;
+  final DateTime? loggedAt;
   final ValueChanged<double> onPortionChanged;
   final VoidCallback onLog;
 
@@ -219,6 +226,11 @@ class _DetailBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
+        BetterAlternativesSection(
+          food: food,
+          logDate: logDate,
+          loggedAt: loggedAt,
+        ),
         FilledButton(
           onPressed: logging ? null : onLog,
           style: FilledButton.styleFrom(
