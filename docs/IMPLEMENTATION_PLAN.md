@@ -584,8 +584,8 @@ Execute in order. Mark phase complete in PR/commit message.
 | **4** | Shared widgets | ✅ Macro, portion, sugar, satiety, digestion, body, vitamin widgets |
 | **9** | Add custom food | ✅ Form screen, image picker, CRUD, Search nav |
 | **5** | Home | ✅ Macro swipe, search shortcut, section rows |
-| **6** | Search | Grid, filters, quick-add |
-| **8** | Food detail | Portion, sugar, satiety, vitamins, log CTA |
+| **6** | Search | ✅ Grid, filters, quick-add |
+| **8** | Food detail | ✅ Portion, sugar, satiety, vitamins, log CTA |
 | **7a** | Plan core | Date strip, meals, edit/reorder/delete/add |
 | **7b** | Plan enrichments | Digestion, body impact, satiety, sugar, vitamins |
 | **10** | Polish | Launcher icons, empty states, skeletons, disclaimers |
@@ -687,6 +687,7 @@ Execute in order. Mark phase complete in PR/commit message.
 
 | Date | Change |
 |------|--------|
+| 2025-06-24 | Phase 8 complete: Food detail with portion, sugar, satiety, vitamins, log |
 | 2025-06-24 | Phase 5 complete: Home macro strip, search bar, food sections |
 | 2025-06-24 | Phase 4 complete: shared insight widgets + nutrition utils |
 | 2025-06-24 | Phase 2 complete: Drift DB, JSON seed, 15 foods, Search preview grid |

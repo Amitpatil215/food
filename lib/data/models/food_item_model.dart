@@ -53,6 +53,12 @@ class FoodItemModel {
 
   double kcalForPortion(double grams) => kcalPer100g * grams / 100;
   double proteinForPortion(double grams) => proteinPer100g * grams / 100;
+  double fatForPortion(double grams) => fatPer100g * grams / 100;
+  double carbsForPortion(double grams) => carbsPer100g * grams / 100;
+  double sugarForPortion(double grams) => sugarG * grams / 100;
+
+  int satietyMinutesForPortion(double grams) =>
+      (satietyMinutes * grams / defaultPortionG).round();
 
   bool get isAssetImage => imageSource == 'asset';
 
