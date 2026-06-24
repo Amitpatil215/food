@@ -4,7 +4,6 @@ import 'package:food/data/models/log_entry_model.dart';
 import 'package:food/providers/date_provider.dart';
 import 'package:food/providers/log_provider.dart';
 import 'package:food/features/plan/widgets/date_strip.dart';
-import 'package:food/core/daily_insights.dart';
 import 'package:food/features/plan/widgets/plan_insight_carousel.dart';
 import 'package:food/features/plan/widgets/plan_day_list.dart';
 import 'package:food/providers/settings_provider.dart';
@@ -88,10 +87,6 @@ class _PlanScreenState extends State<PlanScreen> {
                       entries: entries,
                       macros: macros,
                       kcalGoal: settings.kcalGoal,
-                      isToday: isSameCalendarDay(
-                        dateProv.selectedDate,
-                        DateTime.now(),
-                      ),
                     ),
                   ]
                   else if (log.error != null)

@@ -24,9 +24,6 @@ class BodyImpactCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("Today's body impact",
-                style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 12),
             Row(
               children: [
                 SizedBox(
@@ -113,7 +110,8 @@ class _SilhouettePainter extends CustomPainter {
     canvas.drawLine(Offset(cx, 75), Offset(cx - 18, 110), body);
     canvas.drawLine(Offset(cx, 75), Offset(cx + 18, 110), body);
 
-    final belly = Paint()..color = AppColors.fat.withOpacity(0.3 + bellyScale * 0.5);
+    final belly = Paint()
+      ..color = AppColors.fat.withOpacity(0.3 + bellyScale * 0.5);
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(cx, 68),

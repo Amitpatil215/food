@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:food/core/daily_insights.dart';
 import 'package:food/core/nutrition_utils.dart';
@@ -7,81 +5,45 @@ import 'package:food/data/models/daily_macros.dart';
 import 'package:food/data/models/log_entry_model.dart';
 import 'package:food/providers/food_provider.dart';
 import 'package:food/theme/app_theme.dart';
-import 'package:food/widgets/satiety_bar.dart';
 import 'package:food/widgets/sugar_spoon_row.dart';
 import 'package:provider/provider.dart';
 
-/// Horizontal scroll of Sugar+Satiety · Body impact cards below macro stats.
-class PlanInsightCarousel extends StatefulWidget {
+/// Horizontal scroll of Sugar · Body impact cards below macro stats.
+class PlanInsightCarousel extends StatelessWidget {
   const PlanInsightCarousel({
     super.key,
     required this.entries,
     required this.macros,
     required this.kcalGoal,
-    required this.isToday,
   });
 
   final List<LogEntryModel> entries;
   final DailyMacros macros;
   final double kcalGoal;
-  final bool isToday;
 
   static const _cardWidth = 280.0;
-  static const _cardHeight = 220.0;
-
-  @override
-  State<PlanInsightCarousel> createState() => _PlanInsightCarouselState();
-}
-
-class _PlanInsightCarouselState extends State<PlanInsightCarousel> {
-  Timer? _refreshTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.isToday) {
-      _refreshTimer = Timer.periodic(
-        const Duration(minutes: 1),
-        (_) => setState(() {}),
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    _refreshTimer?.cancel();
-    super.dispose();
-  }
+  static const _cardHeight = 160.0;
 
   @override
   Widget build(BuildContext context) {
     final lookup = context.read<FoodProvider>().getById;
-    final logs = resolveLogs(widget.entries, lookup);
-    final surplus = calorieSurplus(widget.macros, widget.kcalGoal);
+    final logs = resolveLogs(entries, lookup);
+    final surplus = calorieSurplus(macros, kcalGoal);
     final sugar = totalSugarGrams(logs);
-    final satiety = computeDailySatiety(logs, DateTime.now());
 
     return SizedBox(
-      height: PlanInsightCarousel._cardHeight,
+      height: _cardHeight,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
         itemCount: 2,
         separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (context, index) => SizedBox(
-          width: PlanInsightCarousel._cardWidth,
-          height: PlanInsightCarousel._cardHeight,
+          width: _cardWidth,
+          height: _cardHeight,
           child: switch (index) {
             0 => _InsightCard(
-                child: _SugarSatietyCard(
-                  sugarGrams: sugar,
-                  score: widget.isToday ? satiety.score : 0,
-                  minutesRemaining:
-                      widget.isToday ? satiety.minutesRemaining : 0,
-                  satietyNote: widget.isToday
-                      ? satiety.note
-                      : 'Satiety tracking is for today.',
-                ),
+                child: SugarSpoonRow(sugarGrams: sugar, showWhoContext: false),
               ),
             1 => _InsightCard(
                 child: _CompactBodyImpact(surplusKcal: surplus),
@@ -106,41 +68,6 @@ class _InsightCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: child,
       ),
-    );
-  }
-}
-
-class _SugarSatietyCard extends StatelessWidget {
-  const _SugarSatietyCard({
-    required this.sugarGrams,
-    required this.score,
-    required this.minutesRemaining,
-    required this.satietyNote,
-  });
-
-  final double sugarGrams;
-  final double score;
-  final int minutesRemaining;
-  final String satietyNote;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SugarSpoonRow(sugarGrams: sugarGrams, showWhoContext: false),
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 10),
-          child: Divider(height: 1, color: AppColors.border),
-        ),
-        Expanded(
-          child: SatietyBar(
-            score: score,
-            minutesRemaining: minutesRemaining,
-            subtitle: satietyNote,
-          ),
-        ),
-      ],
     );
   }
 }
@@ -171,11 +98,6 @@ class _CompactBodyImpact extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  "Today's body impact",
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 10),
                 Text(
                   'Est. fat: +${fatG.toStringAsFixed(1)}g',
                   style: Theme.of(context).textTheme.bodySmall,
