@@ -18,7 +18,7 @@ OUT_JSON = ROOT / "assets" / "data" / "foods.json"
 IMG_DIR = ROOT / "assets" / "images" / "foods"
 SEED_VERSION = 2
 USER_AGENT = "FoodAppSeed/1.0 (local dev; contact: dev@food.local)"
-WORKERS = 6
+WORKERS = 4
 
 LEGACY_IMAGE_IDS = {
     "paneer-butter-masala": "paneer_butter_masala.jpg",
@@ -36,6 +36,25 @@ LEGACY_IMAGE_IDS = {
     "oats": "oats.jpg",
     "paratha": "paratha.jpg",
     "samosa": "samosa.jpg",
+}
+
+# Accurate Wikipedia titles for the 15 home-screen staples.
+STAPLE_WIKI = {
+    "paneer-butter-masala": "Paneer butter masala",
+    "jeera-rice": "Jeera rice",
+    "chapati": "Chapati",
+    "dal-tadka": "Dal tadka",
+    "scrambled-eggs": "Scrambled eggs",
+    "chicken-curry": "Chicken curry",
+    "idli": "Idli",
+    "dosa": "Dosa",
+    "biryani": "Biryani",
+    "salad": "Garden salad",
+    "banana": "Banana",
+    "yogurt": "Yogurt",
+    "oats": "Oatmeal",
+    "paratha": "Paratha",
+    "samosa": "Samosa",
 }
 
 
@@ -115,7 +134,7 @@ def commons_thumbnail(search: str) -> str | None:
 
 
 def search_terms(food: dict) -> list[str]:
-    wiki = food.get("wiki") or food["name"]
+    wiki = STAPLE_WIKI.get(food["id"]) or food.get("wiki") or food["name"]
     name = food["name"]
     terms = [wiki, name, f"{name} Indian food", f"{wiki} dish", f"{name} food"]
     if "tablet" in name.lower():
@@ -212,9 +231,9 @@ def main() -> None:
         for future in as_completed(futures):
             try:
                 food_id, ok, err = future.result()
-            except Exception as err:  # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001
                 food_id = futures[future]["id"]
-                ok, err = False, str(err)
+                ok, err = False, str(exc)
             done += 1
             if ok:
                 print(f"[{done}/{total}] ok {food_id}", flush=True)
