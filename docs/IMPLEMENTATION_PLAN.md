@@ -587,7 +587,7 @@ Execute in order. Mark phase complete in PR/commit message.
 | **6** | Search | ✅ Grid, filters, quick-add |
 | **8** | Food detail | ✅ Portion, sugar, satiety, vitamins, log CTA |
 | **7a** | Plan core | ✅ Date strip, meals, edit/reorder/delete/add, Plan→Search context |
-| **7b** | Plan enrichments | Digestion, body impact, satiety, sugar, vitamins |
+| **7b** | Plan enrichments | ✅ Digestion, body impact, satiety, sugar, vitamins |
 | **10** | Polish | Launcher icons, empty states, skeletons, disclaimers |
 
 > **Note:** Add Food (phase 9) runs before Home/Search so seed + custom foods can be verified end-to-end early.

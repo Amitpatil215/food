@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:food/core/date_utils.dart';
-import 'package:food/data/constants/meal_type.dart';
+import 'package:food/data/models/log_entry_model.dart';
 import 'package:food/providers/date_provider.dart';
 import 'package:food/providers/log_provider.dart';
 import 'package:food/features/plan/widgets/date_strip.dart';
-import 'package:food/features/plan/widgets/meal_section.dart';
+import 'package:food/features/plan/widgets/plan_day_list.dart';
+import 'package:food/providers/settings_provider.dart';
 import 'package:food/theme/app_theme.dart';
 import 'package:food/widgets/macro_tile_row.dart';
 import 'package:provider/provider.dart';
@@ -47,8 +48,12 @@ class _PlanScreenState extends State<PlanScreen> {
   Widget build(BuildContext context) {
     final dateProv = context.watch<DateProvider>();
     final log = context.watch<LogProvider>();
+    final settings = context.watch<SettingsProvider>();
     final dateKey = formatLogDate(dateProv.selectedDate);
     final macros = log.loadedDate == dateKey ? log.dailyMacros : null;
+    final entries = log.loadedDate == dateKey
+        ? log.entries
+        : const <LogEntryModel>[];
 
     return Scaffold(
       appBar: AppBar(title: const Text('Plan')),
@@ -76,14 +81,13 @@ class _PlanScreenState extends State<PlanScreen> {
                       child: Text(log.error!, textAlign: TextAlign.center),
                     ),
                   const SizedBox(height: 16),
-                  for (final meal in MealType.all)
-                    MealSection(
-                      mealType: meal,
-                      entries: log.loadedDate == dateKey
-                          ? log.entriesForMeal(meal)
-                          : const [],
+                  if (macros != null)
+                    PlanDayList(
+                      entries: entries,
+                      macros: macros,
                       logDate: dateProv.selectedDate,
                       dateKey: dateKey,
+                      kcalGoal: settings.kcalGoal,
                     ),
                   const SizedBox(height: 24),
                 ],
