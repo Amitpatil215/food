@@ -5,6 +5,7 @@ import 'package:food/data/constants/meal_type.dart';
 import 'package:food/data/models/food_item_model.dart';
 import 'package:food/providers/food_provider.dart';
 import 'package:food/providers/log_provider.dart';
+import 'package:food/providers/navigation_provider.dart';
 import 'package:food/theme/app_theme.dart';
 import 'package:food/widgets/food_badge.dart';
 import 'package:food/widgets/food_image.dart';
@@ -45,7 +46,8 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
   }
 
   DateTime get _targetDate {
-    final d = widget.logDate ?? DateTime.now();
+    final nav = context.read<NavigationProvider>();
+    final d = widget.logDate ?? nav.pendingLogDate ?? DateTime.now();
     return DateTime(d.year, d.month, d.day);
   }
 
@@ -66,22 +68,27 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     setState(() => _logging = true);
     final log = context.read<LogProvider>();
     final foodProvider = context.read<FoodProvider>();
+    final nav = context.read<NavigationProvider>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final hadPlanContext =
+        widget.logDate != null || widget.mealType != null || nav.hasPendingLog;
 
     try {
       await log.addLog(
         foodItemId: food.id,
         date: _targetDate,
-        mealType: widget.mealType ?? MealType.breakfast,
+        mealType: widget.mealType ?? nav.pendingMealType ?? MealType.breakfast,
         portionGrams: _portionG,
       );
       await foodProvider.refresh();
+      nav.clearPendingLog();
       if (!mounted) return;
       navigator.pop();
       messenger.showSnackBar(
         SnackBar(content: Text('Logged ${food.name}')),
       );
+      if (hadPlanContext) nav.goToPlan();
     } finally {
       if (mounted) setState(() => _logging = false);
     }

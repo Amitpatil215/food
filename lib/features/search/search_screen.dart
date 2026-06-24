@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:food/core/log_actions.dart';
 import 'package:food/features/add_food/add_food_screen.dart';
 import 'package:food/features/food_detail/food_detail_screen.dart';
 import 'package:food/providers/food_provider.dart';
-import 'package:food/providers/log_provider.dart';
+import 'package:food/providers/navigation_provider.dart';
 import 'package:food/theme/app_theme.dart';
 import 'package:food/widgets/filter_chip_row.dart';
 import 'package:food/widgets/food_grid_tile.dart';
@@ -33,24 +34,13 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
-  Future<void> _quickAdd(BuildContext context, String foodId) async {
-    final log = context.read<LogProvider>();
-    final food = context.read<FoodProvider>();
-    final item = food.getById(foodId);
-    if (item == null) return;
-
-    await log.addLog(foodItemId: foodId, date: DateTime.now());
-    await food.refresh();
-
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Added ${item.name} to today')),
-    );
-  }
+  Future<void> _quickAdd(BuildContext context, String foodId) =>
+      addFoodToLog(context, foodId);
 
   @override
   Widget build(BuildContext context) {
     final food = context.watch<FoodProvider>();
+    final nav = context.watch<NavigationProvider>();
     final results = food.filteredFoods;
 
     return Scaffold(
@@ -144,7 +134,11 @@ class _SearchScreenState extends State<SearchScreen> {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => FoodDetailScreen(foodId: item.id),
+                        builder: (_) => FoodDetailScreen(
+                          foodId: item.id,
+                          logDate: nav.pendingLogDate,
+                          mealType: nav.pendingMealType,
+                        ),
                       ),
                     ),
                     onAdd: () => _quickAdd(context, item.id),

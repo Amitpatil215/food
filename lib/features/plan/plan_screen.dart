@@ -1,29 +1,94 @@
 import 'package:flutter/material.dart';
+import 'package:food/core/date_utils.dart';
+import 'package:food/data/constants/meal_type.dart';
+import 'package:food/providers/date_provider.dart';
+import 'package:food/providers/log_provider.dart';
+import 'package:food/features/plan/widgets/date_strip.dart';
+import 'package:food/features/plan/widgets/meal_section.dart';
 import 'package:food/theme/app_theme.dart';
+import 'package:food/widgets/macro_tile_row.dart';
+import 'package:provider/provider.dart';
 
-class PlanScreen extends StatelessWidget {
+class PlanScreen extends StatefulWidget {
   const PlanScreen({super.key});
 
   @override
+  State<PlanScreen> createState() => _PlanScreenState();
+}
+
+class _PlanScreenState extends State<PlanScreen> {
+  DateProvider? _dateProvider;
+
+  @override
+  void initState() {
+    super.initState();
+    _dateProvider = context.read<DateProvider>();
+    _dateProvider!.addListener(_onDateChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadFor(_dateProvider!.selectedDate);
+    });
+  }
+
+  @override
+  void dispose() {
+    _dateProvider?.removeListener(_onDateChanged);
+    super.dispose();
+  }
+
+  void _onDateChanged() {
+    _loadFor(_dateProvider!.selectedDate);
+  }
+
+  void _loadFor(DateTime date) {
+    context.read<LogProvider>().loadForDate(date);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final dateProv = context.watch<DateProvider>();
+    final log = context.watch<LogProvider>();
+    final dateKey = formatLogDate(dateProv.selectedDate);
+    final macros = log.loadedDate == dateKey ? log.dailyMacros : null;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Plan')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.calendar_today_outlined,
-                size: 48, color: AppColors.textSecondary),
-            const SizedBox(height: 12),
-            Text('Plan', style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 8),
-            Text(
-              'Day-wise log & insights — Phase 7',
-              style: Theme.of(context).textTheme.bodySmall,
+      body: log.isLoading && macros == null
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.accent),
+            )
+          : RefreshIndicator(
+              color: AppColors.accent,
+              onRefresh: () => log.loadForDate(dateProv.selectedDate),
+              child: ListView(
+                children: [
+                  const DateStrip(),
+                  const SizedBox(height: 12),
+                  if (macros != null)
+                    MacroTileRow(
+                      kcal: macros.kcal,
+                      protein: macros.protein,
+                      fat: macros.fat,
+                      carbs: macros.carbs,
+                    )
+                  else if (log.error != null)
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(log.error!, textAlign: TextAlign.center),
+                    ),
+                  const SizedBox(height: 16),
+                  for (final meal in MealType.all)
+                    MealSection(
+                      mealType: meal,
+                      entries: log.loadedDate == dateKey
+                          ? log.entriesForMeal(meal)
+                          : const [],
+                      logDate: dateProv.selectedDate,
+                      dateKey: dateKey,
+                    ),
+                  const SizedBox(height: 24),
+                ],
+              ),
             ),
-          ],
-        ),
-      ),
     );
   }
 }

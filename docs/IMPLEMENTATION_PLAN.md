@@ -586,7 +586,7 @@ Execute in order. Mark phase complete in PR/commit message.
 | **5** | Home | ✅ Macro swipe, search shortcut, section rows |
 | **6** | Search | ✅ Grid, filters, quick-add |
 | **8** | Food detail | ✅ Portion, sugar, satiety, vitamins, log CTA |
-| **7a** | Plan core | Date strip, meals, edit/reorder/delete/add |
+| **7a** | Plan core | ✅ Date strip, meals, edit/reorder/delete/add, Plan→Search context |
 | **7b** | Plan enrichments | Digestion, body impact, satiety, sugar, vitamins |
 | **10** | Polish | Launcher icons, empty states, skeletons, disclaimers |
 
